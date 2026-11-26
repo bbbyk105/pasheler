@@ -47,9 +47,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-// ビルド時に microCMS が未接続だと slug が渡らずエラーになるため、静的生成は行わずリクエスト時に生成
-export const dynamic = "force-dynamic";
-export const revalidate = 60;
+// ビルド時に microCMS が未接続だと slug が渡らずエラーになるため、ビルドでは作らない（空の配列）。
+// 初めてアクセスされたときに作って保存し、1時間ごとに作り直す（force-dynamic だとアクセスのたびに描画していた）
+export async function generateStaticParams() {
+  return [];
+}
+export const revalidate = 3600; // ISR: 1時間ごとに再検証（短くすると作り直しのたびに Vercel の CPU を使う）
 
 export default async function CategoryPage({ params }: Props) {
   const { slug } = await params;

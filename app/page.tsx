@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export const revalidate = 360; // ブログの新着を早めに反映
+export const revalidate = 3600; // ブログの新着を1時間ごとに反映（短くすると作り直しのたびに Vercel の CPU を使う）
 
 export default async function Page() {
   const { posts } = await getBlogPosts({ limit: 3 });
