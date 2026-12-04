@@ -9,7 +9,7 @@ import { generateBlogMetadata, generateBlogJsonLd } from "@/lib/blog/seo";
 import { toBlogCardPost, jsonLdString } from "@/lib/blog/utils";
 import BlogArticle from "@/components/blog/BlogArticle";
 
-export const revalidate = 60; // ISR: 60秒ごとに再検証
+export const revalidate = 3600; // ISR: 1時間ごとに再検証（短くすると作り直しのたびに Vercel の CPU を使う）
 
 type Props = {
   params: Promise<{ slug: string }>;

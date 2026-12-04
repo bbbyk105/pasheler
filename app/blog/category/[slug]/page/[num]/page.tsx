@@ -50,7 +50,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export const revalidate = 60;
+// ビルドでは作らず、初めてアクセスされたときに作って保存する（無いとアクセスのたびに描画する）
+export async function generateStaticParams() {
+  return [];
+}
+export const revalidate = 3600; // ISR: 1時間ごとに再検証（短くすると作り直しのたびに Vercel の CPU を使う）
 
 export default async function CategoryPageNum({ params }: Props) {
   const { slug, num } = await params;
