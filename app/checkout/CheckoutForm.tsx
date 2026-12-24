@@ -5,7 +5,8 @@ import { useCart } from "../../components/CartContext";
 import { translations } from "../../lib/translations";
 import { formatPrice } from "../../lib/currency";
 import { DeliveryMethod } from "../../lib/types";
-import { COUNTRIES, calculateShippingFee } from "../../lib/shipping";
+import { COUNTRIES } from "../../lib/shipping";
+import { calculateOrderTotals } from "../../lib/order-totals";
 import PickupConfirmModal from "../../components/PickupConfirmModal";
 
 interface CheckoutFormProps {
@@ -21,28 +22,27 @@ export default function CheckoutForm({
   onDeliveryMethodChange,
   onCountryChange,
 }: CheckoutFormProps) {
-  const { items, getTotalPrice, language, currency } = useCart();
+  const { items, language, currency } = useCart();
   const t = translations[language];
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPickupModal, setShowPickupModal] = useState(false);
 
-  const subtotal = getTotalPrice();
-
-  // ✅ 宅配便の配送料を常に計算（表示用）
-  const deliveryShippingFee = calculateShippingFee({
-    countryCode: selectedCountry,
-    subtotal,
+  // ✅ 宅配便の配送料は常に計算する（配送方法の欄の表示用）
+  const { shippingFee: deliveryShippingFee } = calculateOrderTotals({
+    items,
     currency,
-    deliveryMethod: "delivery", // 常に宅配便として計算
+    countryCode: selectedCountry,
+    deliveryMethod: "delivery",
   });
 
-  // ✅ 実際の配送料（選択された配送方法に基づく）
-  const actualShippingFee =
-    deliveryMethod === "pickup" ? 0 : deliveryShippingFee;
-
-  const tax = subtotal * 0.1;
-  const total = subtotal + actualShippingFee + tax;
+  // ✅ 選択された配送方法での合計
+  const { total } = calculateOrderTotals({
+    items,
+    currency,
+    countryCode: selectedCountry,
+    deliveryMethod,
+  });
 
   const deliveryMethods: DeliveryMethod[] = [
     {
@@ -87,17 +87,15 @@ export default function CheckoutForm({
         headers: {
           "Content-Type": "application/json",
         },
+        // 金額は送らない（サーバーが商品データから計算する）
         body: JSON.stringify({
           items: items.map((item) => ({
             id: item.id,
+            variantId: item.variantId,
             name: item.name,
-            price: item.price,
             quantity: item.quantity,
-            image: item.image,
           })),
           currency,
-          shippingFee: actualShippingFee, // ✅ 実際の配送料を送信
-          tax,
           deliveryMethod,
           selectedCountry,
           language,

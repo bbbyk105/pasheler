@@ -14,13 +14,3 @@ export const formatPrice = (price: number, currency: Currency): string => {
     return `${symbol}${price.toFixed(2)}`;
   }
 };
-
-// 固定送料
-export const shippingFees = {
-  JPY: 550,
-  AUD: 6,
-};
-
-export const getShippingFee = (currency: Currency): number => {
-  return shippingFees[currency];
-};

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { parseCheckoutOrder } from "@/lib/checkout-order";
+import { calculateOrderTotals } from "@/lib/order-totals";
 import { SITE_URL } from "@/lib/site";
 
 const appBaseUrl = (
@@ -16,43 +18,34 @@ export async function POST(request: NextRequest) {
       apiVersion: "2025-10-29.clover",
     });
 
-    const body = await request.json();
-    console.log("Received request body:", body);
-
-    const {
-      items,
+    const parsed = parseCheckoutOrder(await request.json());
+    if (!parsed.ok) {
+      return NextResponse.json({ error: parsed.error }, { status: 400 });
+    }
+    const { lines, currency, deliveryMethod, selectedCountry, language } =
+      parsed.order;
+    const { shippingFee, tax } = calculateOrderTotals({
+      items: lines,
       currency,
-      shippingFee,
-      tax,
+      countryCode: selectedCountry,
       deliveryMethod,
-      selectedCountry,
-      language,
-    } = body;
+    });
 
-    if (!items || items.length === 0) {
-      return NextResponse.json({ error: "No items in cart" }, { status: 400 });
-    }
+    // JPY は円、AUD はセント単位
+    const toUnitAmount = (amount: number) =>
+      Math.round(amount * (currency === "JPY" ? 1 : 100));
 
-    if (!currency) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
-
-    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = items.map(
-      (item: any) => ({
+    const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = lines.map(
+      (line) => ({
         price_data: {
           currency: currency.toLowerCase(),
           product_data: {
-            name: item.name,
-            images: item.image.startsWith("http")
-              ? [item.image]
-              : [`${appBaseUrl}${item.image}`],
+            name: line.name,
+            images: [`${appBaseUrl}${line.image}`],
           },
-          unit_amount: Math.round(item.price * (currency === "JPY" ? 1 : 100)),
+          unit_amount: toUnitAmount(line.price),
         },
-        quantity: item.quantity,
+        quantity: line.quantity,
       })
     );
 
@@ -60,11 +53,8 @@ export async function POST(request: NextRequest) {
       lineItems.push({
         price_data: {
           currency: currency.toLowerCase(),
-          product_data: {
-            name:
-              deliveryMethod === "delivery" ? "Shipping Fee" : "Delivery Fee",
-          },
-          unit_amount: Math.round(shippingFee * (currency === "JPY" ? 1 : 100)),
+          product_data: { name: "Shipping Fee" },
+          unit_amount: toUnitAmount(shippingFee),
         },
         quantity: 1,
       });
@@ -74,10 +64,8 @@ export async function POST(request: NextRequest) {
       lineItems.push({
         price_data: {
           currency: currency.toLowerCase(),
-          product_data: {
-            name: "Tax",
-          },
-          unit_amount: Math.round(tax * (currency === "JPY" ? 1 : 100)),
+          product_data: { name: "Tax" },
+          unit_amount: toUnitAmount(tax),
         },
         quantity: 1,
       });
@@ -91,7 +79,7 @@ export async function POST(request: NextRequest) {
       mode: "payment",
       success_url: `${appBaseUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appBaseUrl}/checkout/cancel`,
-      locale: language === "ja" ? "ja" : "en",
+      locale: language,
       metadata: {
         deliveryMethod,
         selectedCountry,
@@ -115,10 +103,10 @@ export async function POST(request: NextRequest) {
       sessionId: session.id,
       url: session.url,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error("Stripe error details:", error);
     return NextResponse.json(
-      { error: error.message || "An error occurred" },
+      { error: "An error occurred" },
       { status: 500 }
     );
   }

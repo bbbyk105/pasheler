@@ -142,4 +142,18 @@ describe("POST /api/contact", () => {
       "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;&quot;&amp;&#39;",
     );
   });
+
+  it("メールを送れなかったとき、SMTP のエラーの中身を返さない", async () => {
+    mockSiteverify({ success: true });
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    sendMail.mockRejectedValue(new Error("connect ECONNREFUSED smtp.internal.example"));
+
+    const res = await POST(contactRequest(validBody));
+
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    expect(body.success).toBe(false);
+    expect(body.message).toBe("メール送信に失敗しました");
+    expect(JSON.stringify(body)).not.toContain("smtp.internal.example");
+  });
 });
