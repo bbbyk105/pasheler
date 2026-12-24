@@ -2,7 +2,7 @@
 
 import { useCart } from "../../components/CartContext";
 import { formatPrice } from "../../lib/currency";
-import { calculateShippingFee } from "../../lib/shipping";
+import { calculateOrderTotals } from "../../lib/order-totals";
 import { translations } from "../../lib/translations";
 import Image from "next/image";
 
@@ -15,18 +15,15 @@ export default function OrderSummary({
   deliveryMethod,
   selectedCountry,
 }: OrderSummaryProps) {
-  const { items, getTotalPrice, language, currency } = useCart();
+  const { items, language, currency } = useCart();
   const t = translations[language];
 
-  const subtotal = getTotalPrice();
-  const shippingFee = calculateShippingFee({
-    countryCode: selectedCountry,
-    subtotal,
+  const { subtotal, shippingFee, tax, total } = calculateOrderTotals({
+    items,
     currency,
+    countryCode: selectedCountry,
     deliveryMethod,
   });
-  const tax = subtotal * 0.1;
-  const total = subtotal + shippingFee + tax;
 
   return (
     <div className="bg-stone-50 p-6 rounded-lg">

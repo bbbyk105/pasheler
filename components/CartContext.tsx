@@ -8,6 +8,7 @@ import {
   useEffect,
 } from "react";
 import { Language, Currency, CartItem } from "../lib/types";
+import { restoreCart } from "../lib/cart-restore";
 import { products } from "../lib/products";
 
 interface CartContextType {
@@ -53,23 +54,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       try {
         const parsedCart = JSON.parse(savedCart);
 
-        // ✅ 商品データから最新の価格情報を取得して復元
-        const restoredCart = parsedCart
-          .map((item: any) => {
-            const prices = getPricesForItem(item.id, item.variantId);
-
-            if (!prices) {
-              console.warn("Product not found, removing from cart:", item);
-              return null; // 商品が見つからない場合はスキップ
-            }
-
-            return {
-              ...item,
-              prices, // 商品データから取得した最新の価格
-              price: prices[savedCurrency || "JPY"], // 保存されていた通貨での価格
-            };
-          })
-          .filter(Boolean); // null を除外
+        // 価格・在庫・数量を、今の商品データに合わせて復元
+        const restoredCart = restoreCart(parsedCart, savedCurrency || "JPY");
 
         // localStorage はマウント後にしか読めない
         // eslint-disable-next-line react-hooks/set-state-in-effect

@@ -170,7 +170,6 @@ ${message}
       {
         success: false,
         message: "メール送信に失敗しました",
-        error: error instanceof Error ? error.message : "Unknown error",
       },
       { status: 500 }
     );
