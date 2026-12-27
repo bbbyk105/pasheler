@@ -40,7 +40,6 @@ interface OrderData {
   currency: "JPY" | "AUD";
   subtotal: number;
   shipping: number;
-  tax: number;
   total: number;
 }
 
@@ -161,12 +160,6 @@ export default function OrderConfirmationPage() {
                     {orderData.shipping === 0
                       ? t.common.free
                       : formatPrice(orderData.shipping, orderData.currency)}
-                  </span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-stone-600">{t.common.tax}</span>
-                  <span className="text-stone-800">
-                    {formatPrice(orderData.tax, orderData.currency)}
                   </span>
                 </div>
                 <div className="flex justify-between font-medium pt-3 border-t border-stone-200 text-lg">

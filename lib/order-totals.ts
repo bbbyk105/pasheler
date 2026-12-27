@@ -1,16 +1,13 @@
 import { calculateShippingFee } from "./shipping";
 import type { Currency } from "./types";
 
-const TAX_RATE = 0.1;
-
 export type OrderTotals = {
   subtotal: number;
   shippingFee: number;
-  tax: number;
   total: number;
 };
 
-/** 注文の小計・送料・税・合計。決済の画面の表示と、Stripe に渡す金額（/api/create-checkout-session）で同じ計算を使う */
+/** 注文の小計・送料・合計。商品の価格と送料は税込なので、税は足さない。決済の画面の表示と、Stripe に渡す金額（/api/create-checkout-session）で同じ計算を使う */
 export function calculateOrderTotals({
   items,
   currency,
@@ -32,6 +29,5 @@ export function calculateOrderTotals({
     currency,
     deliveryMethod,
   });
-  const tax = subtotal * TAX_RATE;
-  return { subtotal, shippingFee, tax, total: subtotal + shippingFee + tax };
+  return { subtotal, shippingFee, total: subtotal + shippingFee };
 }

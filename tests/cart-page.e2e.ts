@@ -9,7 +9,7 @@ test("商品が入ったカートは、どの画面の幅でも横にはみ出�
     return null;
   });
   await app.open("/cart");
-  await expect(screen.getByText("合計（送料別）")).toBeVisible();
+  await expect(screen.getByText("合計（税込、送料別）")).toBeVisible();
 
   const overflowAt: number[] = [];
   for (const width of [320, 360, 390, 640, 768, 1024, 1280]) {

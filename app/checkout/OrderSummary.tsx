@@ -18,7 +18,7 @@ export default function OrderSummary({
   const { items, language, currency } = useCart();
   const t = translations[language];
 
-  const { subtotal, shippingFee, tax, total } = calculateOrderTotals({
+  const { subtotal, shippingFee, total } = calculateOrderTotals({
     items,
     currency,
     countryCode: selectedCountry,
@@ -81,10 +81,6 @@ export default function OrderSummary({
               ? t.common.free
               : formatPrice(shippingFee, currency)}
           </span>
-        </div>
-        <div className="flex justify-between text-sm">
-          <span className="text-stone-600">{t.common.tax}</span>
-          <span className="text-stone-800">{formatPrice(tax, currency)}</span>
         </div>
         <div className="flex justify-between font-medium pt-3 border-t border-stone-200">
           <span className="text-stone-800">{t.common.total}</span>

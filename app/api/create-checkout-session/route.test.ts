@@ -67,14 +67,13 @@ function screenOrder(
             currency,
             deliveryMethod: "delivery",
           }),
-    tax: subtotal * 0.1,
     deliveryMethod,
     selectedCountry,
     language,
   };
 }
 
-/** 金額をブラウザから受け取っていたころに Stripe へ渡していた明細（正規の注文では、これと 1 円も変えない） */
+/** Stripe へ渡す明細。価格は税込なので、商品と送料だけで、税の行は無い */
 function expectedLineItems(order: ReturnType<typeof screenOrder>): LineItem[] {
   const unit = order.currency === "JPY" ? 1 : 100;
   const currency = order.currency.toLowerCase();
@@ -104,7 +103,6 @@ function expectedLineItems(order: ReturnType<typeof screenOrder>): LineItem[] {
       quantity: item.quantity,
     })),
     ...extra("Shipping Fee", order.shippingFee),
-    ...extra("Tax", order.tax),
   ];
 }
 
@@ -120,7 +118,7 @@ beforeEach(() => {
   vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
-describe("正規の画面からの注文（金額・商品名・通貨・送料・税が変わらない）", () => {
+describe("正規の画面からの注文（金額・商品名・通貨・送料が正しく、税を上乗せしない）", () => {
   // 地域ごとに 1 か国以上（CA・MX は oceania の送料）
   const countries = ["JP", "CN", "SG", "AU", "US", "CA", "GB", "BR"];
   const cases = (["JPY", "AUD"] as const).flatMap((currency) =>

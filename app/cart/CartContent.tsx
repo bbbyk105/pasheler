@@ -200,12 +200,6 @@ export default function CartContent() {
                         </p>
                       ))}
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-stone-600">{t.common.tax}</span>
-                    <span className="text-stone-800">
-                      {formatPrice(totalPrice * 0.1, currency)}
-                    </span>
-                  </div>
                   <div className="border-t border-stone-200 pt-4">
                     <div className="flex justify-between font-medium">
                       <span className="text-stone-800">
@@ -214,7 +208,7 @@ export default function CartContent() {
                           : t.cart.totalExcludingShipping}
                       </span>
                       <span className="text-stone-800">
-                        {formatPrice(totalPrice * 1.1, currency)}
+                        {formatPrice(totalPrice, currency)}
                       </span>
                     </div>
                   </div>

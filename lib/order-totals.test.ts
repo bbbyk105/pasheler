@@ -4,7 +4,7 @@ import { calculateOrderTotals } from "./order-totals";
 const base = { currency: "JPY", countryCode: "JP", deliveryMethod: "delivery" } as const;
 
 describe("calculateOrderTotals", () => {
-  it("小計・送料・税（小計の 10%）・合計", () => {
+  it("価格は税込なので、合計は小計と送料だけ（税を足さない）", () => {
     expect(
       calculateOrderTotals({
         ...base,
@@ -13,7 +13,7 @@ describe("calculateOrderTotals", () => {
           { price: 2200, quantity: 1 },
         ],
       }),
-    ).toEqual({ subtotal: 5060, shippingFee: 350, tax: 506, total: 5916 });
+    ).toEqual({ subtotal: 5060, shippingFee: 350, total: 5410 });
   });
 
   it("国内は小計 10,000 円から送料無料", () => {
@@ -31,7 +31,7 @@ describe("calculateOrderTotals", () => {
       items: [{ price: 2200, quantity: 1 }],
     });
     expect(totals.shippingFee).toBe(0);
-    expect(totals.total).toBe(2420);
+    expect(totals.total).toBe(2200);
   });
 
   it("AUD は送料を為替レートで換算する", () => {

@@ -45,7 +45,13 @@ describe("カートの送料の表示", () => {
   });
 
   it("合計は、送料が入っていないと分かる", () => {
-    expect(text()).toContain("合計（送料別）");
+    expect(text()).toContain("合計（税込、送料別）");
+  });
+
+  it("価格は税込なので、合計に税を上乗せしない", () => {
+    const html = text();
+    expect(html).toMatch(/合計（税込、送料別）\s+¥1,000\s/);
+    expect(html).not.toContain("税金");
   });
 
   it("英語と AUD でも同じ", () => {
@@ -55,7 +61,7 @@ describe("カートの送料の表示", () => {
     expect(html).toContain("Calculated at checkout");
     expect(html).toContain("Within Japan A$3.50 (free for subtotals of A$100.00 or more)");
     expect(html).toContain("Overseas A$14.50–A$39.00 (free for subtotals of A$300.00 or more)");
-    expect(html).toContain("Total (excluding shipping)");
+    expect(html).toContain("Total (tax included, excluding shipping)");
   });
 
   it("国内だけ無料になる金額なら、国内は無料と出し、有料の説明を残さない", () => {
