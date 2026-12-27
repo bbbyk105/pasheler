@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
     }
     const { lines, currency, deliveryMethod, selectedCountry, language } =
       parsed.order;
-    const { shippingFee, tax } = calculateOrderTotals({
+    const { shippingFee } = calculateOrderTotals({
       items: lines,
       currency,
       countryCode: selectedCountry,
@@ -55,17 +55,6 @@ export async function POST(request: NextRequest) {
           currency: currency.toLowerCase(),
           product_data: { name: "Shipping Fee" },
           unit_amount: toUnitAmount(shippingFee),
-        },
-        quantity: 1,
-      });
-    }
-
-    if (tax > 0) {
-      lineItems.push({
-        price_data: {
-          currency: currency.toLowerCase(),
-          product_data: { name: "Tax" },
-          unit_amount: toUnitAmount(tax),
         },
         quantity: 1,
       });
