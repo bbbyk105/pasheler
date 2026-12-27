@@ -4,6 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "../../components/CartContext";
 import { formatPrice } from "../../lib/currency";
+import {
+  describeShippingRates,
+  isShippingFreeEverywhere,
+} from "../../lib/shipping";
 import { translations } from "../../lib/translations";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -20,6 +24,8 @@ export default function CartContent() {
   } = useCart();
   const totalPrice = getTotalPrice();
   const t = translations[language];
+  // 送料は配送先で変わり、配送先は決済画面で選ぶ
+  const shippingIsFree = isShippingFreeEverywhere(totalPrice, currency);
 
   if (items.length === 0) {
     return (
@@ -172,9 +178,23 @@ export default function CartContent() {
                       {formatPrice(totalPrice, currency)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-stone-600">{t.common.shipping}</span>
-                    <span className="text-stone-800">{t.common.free}</span>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-stone-600">
+                        {t.common.shipping}
+                      </span>
+                      <span className="text-stone-800">
+                        {shippingIsFree
+                          ? t.common.free
+                          : t.cart.shippingAtCheckout}
+                      </span>
+                    </div>
+                    {!shippingIsFree &&
+                      describeShippingRates(currency, language).map((rate) => (
+                        <p key={rate} className="text-xs text-stone-500">
+                          {rate}
+                        </p>
+                      ))}
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-600">{t.common.tax}</span>
@@ -184,7 +204,11 @@ export default function CartContent() {
                   </div>
                   <div className="border-t border-stone-200 pt-4">
                     <div className="flex justify-between font-medium">
-                      <span className="text-stone-800">{t.common.total}</span>
+                      <span className="text-stone-800">
+                        {shippingIsFree
+                          ? t.common.total
+                          : t.cart.totalExcludingShipping}
+                      </span>
                       <span className="text-stone-800">
                         {formatPrice(totalPrice * 1.1, currency)}
                       </span>

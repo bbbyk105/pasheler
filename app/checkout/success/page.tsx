@@ -52,8 +52,8 @@ function SuccessContent() {
           {/* Message */}
           <p className="text-stone-600 mb-8">
             {language === "ja"
-              ? "ご注文が正常に処理されました。確認メールをお送りしましたので、ご確認ください。"
-              : "Your order has been successfully processed. We have sent you a confirmation email."}
+              ? "ご注文が正常に処理されました。"
+              : "Your order has been successfully processed."}
           </p>
 
           {/* Order Number */}
@@ -78,14 +78,6 @@ function SuccessContent() {
                 <span className="text-blue-600 mt-0.5">•</span>
                 <span>
                   {language === "ja"
-                    ? "確認メールが届きますので、ご確認ください。"
-                    : "Please check your email for order confirmation."}
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-blue-600 mt-0.5">•</span>
-                <span>
-                  {language === "ja"
                     ? "ご注文内容に応じて、商品を準備いたします。"
                     : "We will prepare your items according to your order."}
                 </span>
@@ -94,8 +86,8 @@ function SuccessContent() {
                 <span className="text-blue-600 mt-0.5">•</span>
                 <span>
                   {language === "ja"
-                    ? "発送時に追跡番号をお知らせします。"
-                    : "You will receive a tracking number when your order ships."}
+                    ? "ご不明な点は、お問い合わせページからご連絡ください。"
+                    : "If you have any questions, please contact us through the contact page."}
                 </span>
               </li>
             </ul>

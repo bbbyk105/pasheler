@@ -5,6 +5,7 @@ import Header from "../../components/Header";
 import Footer from "../../components/Footer";
 import TurnstileWidget from "../../components/TurnstileWidget";
 import { translations as baseTranslations } from "../../lib/translations";
+import { contactMessages } from "../../lib/contact-messages";
 import { useCart } from "../../components/CartContext";
 import Link from "next/link";
 import type { ContactFormData, ContactApiResponse } from "@/types/contact";
@@ -14,6 +15,7 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? "";
 function ContactContent() {
   const { language } = useCart();
   const t = baseTranslations[language]?.contact ?? baseTranslations.en.contact;
+  const messages = contactMessages[language] ?? contactMessages.en;
 
   const [formData, setFormData] = useState<ContactFormData>({
     name: "",
@@ -64,7 +66,7 @@ function ContactContent() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...formData, turnstileToken }),
+        body: JSON.stringify({ ...formData, turnstileToken, language }),
       });
 
       const data: ContactApiResponse = await response.json();
@@ -72,21 +74,21 @@ function ContactContent() {
       if (response.ok && data.success) {
         setSubmitStatus({
           type: "success",
-          message: data.message || "お問い合わせを送信しました",
+          message: data.message || messages.sent,
         });
         // フォームをリセット
         setFormData({ name: "", email: "", subject: "", message: "" });
       } else {
         setSubmitStatus({
           type: "error",
-          message: data.message || "送信に失敗しました",
+          message: data.message || messages.sendFailed,
         });
       }
     } catch (error) {
       console.error("Submit error:", error);
       setSubmitStatus({
         type: "error",
-        message: "ネットワークエラーが発生しました",
+        message: messages.networkError,
       });
     } finally {
       setIsSubmitting(false);

@@ -1,4 +1,5 @@
-import { Currency } from "./types";
+import { formatPrice } from "./currency";
+import { Currency, Language } from "./types";
 
 // 為替レート（固定）
 export const EXCHANGE_RATE = 100; // 1 AUD = 100 JPY
@@ -193,4 +194,54 @@ export const calculateShippingFee = ({
     // AUDの場合は為替レートで変換
     return Math.round((baseFeeJPY / EXCHANGE_RATE) * 100) / 100; // 小数点2桁
   }
+};
+
+/** どの配送先でも送料がかからない金額か（配送先が決まる前の、カートの画面で使う） */
+export const isShippingFreeEverywhere = (
+  subtotal: number,
+  currency: Currency
+): boolean =>
+  COUNTRIES.every(
+    ({ code }) =>
+      calculateShippingFee({
+        countryCode: code,
+        subtotal,
+        currency,
+        deliveryMethod: "delivery",
+      }) === 0
+  );
+
+/** 送料の条件の説明（国内・海外の順）。配送先が決まる前の、カートの画面で使う */
+export const describeShippingRates = (
+  currency: Currency,
+  language: Language
+): string[] => {
+  // 小計 0 で計算すると、送料無料になる前の金額が出る
+  const feesOf = (countries: Country[]) =>
+    countries.map(({ code }) =>
+      calculateShippingFee({
+        countryCode: code,
+        subtotal: 0,
+        currency,
+        deliveryMethod: "delivery",
+      })
+    );
+  const price = (amount: number) => formatPrice(amount, currency);
+  const threshold = FREE_SHIPPING_THRESHOLD[currency];
+  const domestic = price(
+    feesOf(COUNTRIES.filter((c) => c.region === "japan"))[0]
+  );
+  const overseasFees = feesOf(COUNTRIES.filter((c) => c.region !== "japan"));
+  const min = price(Math.min(...overseasFees));
+  const max = price(Math.max(...overseasFees));
+
+  return language === "ja"
+    ? [
+        `日本国内 ${domestic}（${price(threshold.domestic)}以上で無料）`,
+        `海外 ${min}〜${max}（${price(threshold.international)}以上で無料）`,
+      ]
+    : [
+        `Within Japan ${domestic} (free over ${price(threshold.domestic)})`,
+        `Overseas ${min}–${max} (free over ${price(threshold.international)})`,
+      ];
 };

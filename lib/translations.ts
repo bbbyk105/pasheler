@@ -39,6 +39,8 @@ export const translations = {
       emptyMessage: "商品を追加してください",
       itemAdded: "がカートに追加されました",
       clearCart: "カートをクリア",
+      shippingAtCheckout: "決済画面で計算",
+      totalExcludingShipping: "合計（送料別）",
     },
     checkout: {
       title: "チェックアウト",
@@ -313,6 +315,8 @@ export const translations = {
       emptyMessage: "Add some products to get started",
       itemAdded: "added to cart",
       clearCart: "Clear Cart",
+      shippingAtCheckout: "Calculated at checkout",
+      totalExcludingShipping: "Total (excluding shipping)",
     },
     checkout: {
       title: "Checkout",
