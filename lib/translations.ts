@@ -61,8 +61,6 @@ export const translations = {
       backToDelivery: "配送に戻る",
       confirmPickup: "対面受け取りを選択",
       shippingFee: "送料",
-      freeShippingDomestic: "10,000円以上で送料無料",
-      freeShippingInternational: "30,000円以上で送料無料",
     },
     product: {
       quickView: "クイックビュー",
@@ -337,8 +335,6 @@ export const translations = {
       backToDelivery: "Back to Delivery",
       confirmPickup: "Confirm Pickup",
       shippingFee: "Shipping Fee",
-      freeShippingDomestic: "Free shipping over ¥10,000",
-      freeShippingInternational: "Free shipping over A$300",
     },
     product: {
       quickView: "Quick View",

@@ -6,6 +6,7 @@ import Footer from "../../components/Footer";
 import TurnstileWidget from "../../components/TurnstileWidget";
 import { translations as baseTranslations } from "../../lib/translations";
 import { contactMessages } from "../../lib/contact-messages";
+import { buildContactRequest } from "../../lib/contact-request";
 import { useCart } from "../../components/CartContext";
 import Link from "next/link";
 import type { ContactFormData, ContactApiResponse } from "@/types/contact";
@@ -66,7 +67,9 @@ function ContactContent() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ ...formData, turnstileToken, language }),
+        body: JSON.stringify(
+          buildContactRequest(formData, turnstileToken, language)
+        ),
       });
 
       const data: ContactApiResponse = await response.json();
@@ -362,7 +365,7 @@ function ContactContent() {
                     {isSubmitting ? (
                       <>
                         <i className="ri-loader-4-line animate-spin"></i>
-                        送信中...
+                        {messages.sending}
                       </>
                     ) : (
                       t.submit

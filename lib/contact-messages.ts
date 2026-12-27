@@ -8,6 +8,7 @@ export const contactMessages: Record<
     | "tooLong"
     | "invalidEmail"
     | "verificationFailed"
+    | "sending"
     | "sent"
     | "sendFailed"
     | "networkError",
@@ -20,6 +21,7 @@ export const contactMessages: Record<
     invalidEmail: "有効なメールアドレスを入力してください",
     verificationFailed:
       "送信前の確認ができませんでした。ページを再読み込みして、もう一度お試しください",
+    sending: "送信中...",
     sent: "お問い合わせを送信しました",
     sendFailed: "メール送信に失敗しました",
     networkError: "ネットワークエラーが発生しました",
@@ -30,6 +32,7 @@ export const contactMessages: Record<
     invalidEmail: "Please enter a valid email address.",
     verificationFailed:
       "We couldn't complete the verification check. Please reload the page and try again.",
+    sending: "Sending...",
     sent: "Your message has been sent.",
     sendFailed: "We couldn't send your message.",
     networkError: "A network error occurred.",

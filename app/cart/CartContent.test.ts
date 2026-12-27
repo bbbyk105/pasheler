@@ -40,8 +40,8 @@ describe("カートの送料の表示", () => {
     const html = text();
     expect(html).not.toMatch(/送料\s+無料/);
     expect(html).toContain("決済画面で計算");
-    expect(html).toContain("日本国内 ¥350（¥10,000以上で無料）");
-    expect(html).toContain("海外 ¥1,450〜¥3,900（¥30,000以上で無料）");
+    expect(html).toContain("日本国内 ¥350（小計¥10,000以上で無料）");
+    expect(html).toContain("海外 ¥1,450〜¥3,900（小計¥30,000以上で無料）");
   });
 
   it("合計は、送料が入っていないと分かる", () => {
@@ -53,9 +53,19 @@ describe("カートの送料の表示", () => {
     const html = text();
     expect(html).not.toMatch(/Shipping\s+Free/);
     expect(html).toContain("Calculated at checkout");
-    expect(html).toContain("Within Japan A$3.50 (free over A$100.00)");
-    expect(html).toContain("Overseas A$14.50–A$39.00 (free over A$300.00)");
+    expect(html).toContain("Within Japan A$3.50 (free for subtotals of A$100.00 or more)");
+    expect(html).toContain("Overseas A$14.50–A$39.00 (free for subtotals of A$300.00 or more)");
     expect(html).toContain("Total (excluding shipping)");
+  });
+
+  it("国内だけ無料になる金額なら、国内は無料と出し、有料の説明を残さない", () => {
+    cart.value.price = 10000;
+    const html = text();
+    expect(html).toContain("日本国内 無料");
+    expect(html).not.toContain("¥350");
+    expect(html).toContain("海外 ¥1,450〜¥3,900");
+    cart.value.language = "en";
+    expect(text()).toContain("Within Japan Free");
   });
 
   it("どの配送先でも送料がかからない金額なら、無料と出す", () => {
