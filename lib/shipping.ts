@@ -1,4 +1,5 @@
-import { Currency } from "./types";
+import { formatPrice } from "./currency";
+import { Currency, Language } from "./types";
 
 // 為替レート（固定）
 export const EXCHANGE_RATE = 100; // 1 AUD = 100 JPY
@@ -193,4 +194,90 @@ export const calculateShippingFee = ({
     // AUDの場合は為替レートで変換
     return Math.round((baseFeeJPY / EXCHANGE_RATE) * 100) / 100; // 小数点2桁
   }
+};
+
+/** どの配送先でも送料がかからない金額か（配送先が決まる前の、カートの画面で使う） */
+export const isShippingFreeEverywhere = (
+  subtotal: number,
+  currency: Currency
+): boolean =>
+  COUNTRIES.every(
+    ({ code }) =>
+      calculateShippingFee({
+        countryCode: code,
+        subtotal,
+        currency,
+        deliveryMethod: "delivery",
+      }) === 0
+  );
+
+/** 送料無料になる小計の説明。配送先の国が決まっている、決済の画面で使う */
+export const describeFreeShipping = (
+  countryCode: string,
+  currency: Currency,
+  language: Language
+): string => {
+  const threshold = freeShippingThreshold(
+    getRegionByCountryCode(countryCode),
+    currency
+  );
+  return language === "ja"
+    ? `小計${threshold}以上で送料無料`
+    : `Free shipping for subtotals of ${threshold} or more`;
+};
+
+const freeShippingThreshold = (
+  region: ShippingRegion,
+  currency: Currency
+): string => {
+  const threshold = FREE_SHIPPING_THRESHOLD[currency];
+  return formatPrice(
+    region === "japan" ? threshold.domestic : threshold.international,
+    currency
+  );
+};
+
+/** 送料の説明（国内・海外の順）。配送先が決まる前の、カートの画面で使う */
+export const describeShippingRates = (
+  subtotal: number,
+  currency: Currency,
+  language: Language
+): string[] => {
+  const describe = (
+    place: { ja: string; en: string },
+    countries: Country[]
+  ): string => {
+    const feesFor = (amount: number) =>
+      countries.map(({ code }) =>
+        calculateShippingFee({
+          countryCode: code,
+          subtotal: amount,
+          currency,
+          deliveryMethod: "delivery",
+        })
+      );
+    if (feesFor(subtotal).every((fee) => fee === 0)) {
+      return language === "ja" ? `${place.ja} 無料` : `${place.en} Free`;
+    }
+
+    // 小計 0 で計算すると、送料無料になる前の金額が出る
+    const fees = feesFor(0);
+    const min = formatPrice(Math.min(...fees), currency);
+    const max = formatPrice(Math.max(...fees), currency);
+    const threshold = freeShippingThreshold(countries[0].region, currency);
+    return language === "ja"
+      ? `${place.ja} ${min === max ? min : `${min}〜${max}`}（小計${threshold}以上で無料）`
+      : `${place.en} ${min === max ? min : `${min}–${max}`} (free for subtotals of ${threshold} or more)`;
+  };
+
+  return [
+    describe(
+      { ja: "日本国内", en: "Within Japan" },
+      COUNTRIES.filter((c) => c.region === "japan")
+    ),
+    describe(
+      { ja: "海外", en: "Overseas" },
+      COUNTRIES.filter((c) => c.region !== "japan")
+    ),
+  ];
 };

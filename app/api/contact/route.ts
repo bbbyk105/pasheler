@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import type { ContactRequestBody, ContactApiResponse } from "@/types/contact";
+import { contactMessages } from "@/lib/contact-messages";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 /** メールの HTML 本文に入れる前に、入力をタグとして解釈されない形にする */
@@ -14,8 +15,10 @@ function escapeHtml(value: string): string {
 }
 
 export async function POST(request: NextRequest) {
+  let messages = contactMessages.ja;
   try {
     const body: ContactRequestBody = await request.json();
+    if (body.language === "en") messages = contactMessages.en;
     const { name, email, subject, message, turnstileToken } = body;
 
     // バリデーション
@@ -23,7 +26,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json<ContactApiResponse>(
         {
           success: false,
-          message: "すべてのフィールドを入力してください",
+          message: messages.required,
         },
         { status: 400 }
       );
@@ -34,7 +37,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json<ContactApiResponse>(
         {
           success: false,
-          message: "メッセージは500文字以内で入力してください",
+          message: messages.tooLong,
         },
         { status: 400 }
       );
@@ -46,7 +49,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json<ContactApiResponse>(
         {
           success: false,
-          message: "有効なメールアドレスを入力してください",
+          message: messages.invalidEmail,
         },
         { status: 400 }
       );
@@ -58,8 +61,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json<ContactApiResponse>(
         {
           success: false,
-          message:
-            "送信前の確認ができませんでした。ページを再読み込みして、もう一度お試しください",
+          message: messages.verificationFailed,
         },
         { status: 403 }
       );
@@ -159,7 +161,7 @@ ${message}
     return NextResponse.json<ContactApiResponse>(
       {
         success: true,
-        message: "お問い合わせを送信しました",
+        message: messages.sent,
       },
       { status: 200 }
     );
@@ -169,7 +171,7 @@ ${message}
     return NextResponse.json<ContactApiResponse>(
       {
         success: false,
-        message: "メール送信に失敗しました",
+        message: messages.sendFailed,
       },
       { status: 500 }
     );

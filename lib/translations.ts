@@ -39,6 +39,8 @@ export const translations = {
       emptyMessage: "商品を追加してください",
       itemAdded: "がカートに追加されました",
       clearCart: "カートをクリア",
+      shippingAtCheckout: "決済画面で計算",
+      totalExcludingShipping: "合計（送料別）",
     },
     checkout: {
       title: "チェックアウト",
@@ -59,8 +61,6 @@ export const translations = {
       backToDelivery: "配送に戻る",
       confirmPickup: "対面受け取りを選択",
       shippingFee: "送料",
-      freeShippingDomestic: "10,000円以上で送料無料",
-      freeShippingInternational: "30,000円以上で送料無料",
     },
     product: {
       quickView: "クイックビュー",
@@ -313,6 +313,8 @@ export const translations = {
       emptyMessage: "Add some products to get started",
       itemAdded: "added to cart",
       clearCart: "Clear Cart",
+      shippingAtCheckout: "Calculated at checkout",
+      totalExcludingShipping: "Total (excluding shipping)",
     },
     checkout: {
       title: "Checkout",
@@ -333,8 +335,6 @@ export const translations = {
       backToDelivery: "Back to Delivery",
       confirmPickup: "Confirm Pickup",
       shippingFee: "Shipping Fee",
-      freeShippingDomestic: "Free shipping over ¥10,000",
-      freeShippingInternational: "Free shipping over A$300",
     },
     product: {
       quickView: "Quick View",

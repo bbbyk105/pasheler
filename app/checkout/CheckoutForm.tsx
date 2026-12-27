@@ -5,7 +5,7 @@ import { useCart } from "../../components/CartContext";
 import { translations } from "../../lib/translations";
 import { formatPrice } from "../../lib/currency";
 import { DeliveryMethod } from "../../lib/types";
-import { COUNTRIES } from "../../lib/shipping";
+import { COUNTRIES, describeFreeShipping } from "../../lib/shipping";
 import { calculateOrderTotals } from "../../lib/order-totals";
 import PickupConfirmModal from "../../components/PickupConfirmModal";
 
@@ -189,9 +189,7 @@ export default function CheckoutForm({
                 {deliveryShippingFee > 0 && (
                   <span className="ml-2">
                     (
-                    {selectedCountry === "JP"
-                      ? t.checkout.freeShippingDomestic
-                      : t.checkout.freeShippingInternational}
+                    {describeFreeShipping(selectedCountry, currency, language)}
                     )
                   </span>
                 )}

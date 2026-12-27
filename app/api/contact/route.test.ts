@@ -156,4 +156,31 @@ describe("POST /api/contact", () => {
     expect(body.message).toBe("メール送信に失敗しました");
     expect(JSON.stringify(body)).not.toContain("smtp.internal.example");
   });
+
+  describe("英語の画面からの送信には、英語で返す", () => {
+    const JAPANESE = /[\u3040-\u30ff\u4e00-\u9fff]/;
+    const english = { ...validBody, language: "en" };
+
+    it.each([
+      ["未入力", { ...english, name: "" }, 400],
+      ["長すぎる本文", { ...english, message: "a".repeat(501) }, 400],
+      ["メールアドレスの形", { ...english, email: "invalid" }, 400],
+      ["Turnstile の失敗", { ...english, turnstileToken: undefined }, 403],
+      ["成功", english, 200],
+    ])("%s", async (_name, body, status) => {
+      mockSiteverify({ success: true });
+      const res = await POST(contactRequest(body));
+      expect(res.status).toBe(status);
+      expect((await res.json()).message).not.toMatch(JAPANESE);
+    });
+
+    it("メールの送信の失敗", async () => {
+      mockSiteverify({ success: true });
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      sendMail.mockRejectedValue(new Error("down"));
+      const res = await POST(contactRequest(english));
+      expect(res.status).toBe(500);
+      expect((await res.json()).message).not.toMatch(JAPANESE);
+    });
+  });
 });

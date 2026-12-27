@@ -4,6 +4,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCart } from "../../components/CartContext";
 import { formatPrice } from "../../lib/currency";
+import {
+  describeShippingRates,
+  isShippingFreeEverywhere,
+} from "../../lib/shipping";
 import { translations } from "../../lib/translations";
 import Header from "../../components/Header";
 import Footer from "../../components/Footer";
@@ -20,6 +24,8 @@ export default function CartContent() {
   } = useCart();
   const totalPrice = getTotalPrice();
   const t = translations[language];
+  // 送料は配送先で変わり、配送先は決済画面で選ぶ
+  const shippingIsFree = isShippingFreeEverywhere(totalPrice, currency);
 
   if (items.length === 0) {
     return (
@@ -53,7 +59,7 @@ export default function CartContent() {
       <Header />
       <main className="py-16 px-6">
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-between mb-8">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-8">
             <h1 className="text-3xl font-serif text-stone-800">
               {t.cart.title}
             </h1>
@@ -75,7 +81,7 @@ export default function CartContent() {
                   return (
                     <div
                       key={`${item.id}-${item.variantId}`}
-                      className="flex gap-6 p-6 bg-stone-50 rounded-lg"
+                      className="flex flex-wrap sm:flex-nowrap gap-4 sm:gap-6 p-4 sm:p-6 bg-stone-50 rounded-lg"
                     >
                       <div className="w-24 h-24 bg-white rounded-lg overflow-hidden flex-shrink-0 relative">
                         <Image
@@ -88,7 +94,7 @@ export default function CartContent() {
                         />
                       </div>
 
-                      <div className="flex-1 space-y-2">
+                      <div className="flex-1 min-w-0 space-y-2">
                         <h3 className="font-medium text-stone-800">
                           {item.name}
                         </h3>
@@ -96,7 +102,7 @@ export default function CartContent() {
                           {formatPrice(item.price, currency)}
                         </p>
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                           <div className="flex items-center border border-stone-300 rounded">
                             <button
                               onClick={() =>
@@ -147,7 +153,7 @@ export default function CartContent() {
                         )}
                       </div>
 
-                      <div className="text-right">
+                      <div className="w-full sm:w-auto text-right">
                         <p className="font-medium text-stone-800">
                           {formatPrice(totalItemPrice, currency)}
                         </p>
@@ -172,9 +178,27 @@ export default function CartContent() {
                       {formatPrice(totalPrice, currency)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-stone-600">{t.common.shipping}</span>
-                    <span className="text-stone-800">{t.common.free}</span>
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-sm">
+                      <span className="text-stone-600">
+                        {t.common.shipping}
+                      </span>
+                      <span className="text-stone-800">
+                        {shippingIsFree
+                          ? t.common.free
+                          : t.cart.shippingAtCheckout}
+                      </span>
+                    </div>
+                    {!shippingIsFree &&
+                      describeShippingRates(
+                        totalPrice,
+                        currency,
+                        language
+                      ).map((rate) => (
+                        <p key={rate} className="text-xs text-stone-500">
+                          {rate}
+                        </p>
+                      ))}
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-stone-600">{t.common.tax}</span>
@@ -184,7 +208,11 @@ export default function CartContent() {
                   </div>
                   <div className="border-t border-stone-200 pt-4">
                     <div className="flex justify-between font-medium">
-                      <span className="text-stone-800">{t.common.total}</span>
+                      <span className="text-stone-800">
+                        {shippingIsFree
+                          ? t.common.total
+                          : t.cart.totalExcludingShipping}
+                      </span>
                       <span className="text-stone-800">
                         {formatPrice(totalPrice * 1.1, currency)}
                       </span>
